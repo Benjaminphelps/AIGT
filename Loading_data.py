@@ -29,7 +29,6 @@ for player_id in os.listdir(RAW_DATA_DIR):
             raw_timeouts = summary["targetTimeouts"]
             corrected_timeouts = raw_timeouts + 1
 
-            # --- Sanity check ---
             if summary["totalTargets"] != summary["totalHits"] + corrected_timeouts:
                 sanity_violations.append({
                     "player": player_id,
@@ -41,16 +40,11 @@ for player_id in os.listdir(RAW_DATA_DIR):
 
 
             row = {
-                # Identifiers
                 "player_id": player_id,
                 "file_id": file_name,
                 "levelId": summary["levelId"],
                 "difficulty": summary["difficultyLabel"],
-
-                # Target
                 "frustrationScore": summary["frustrationScore"],
-
-                # Core stats
                 "targetLifespanConfig": summary["targetLifespanConfig"],
                 "totalTime": summary["totalTime"],
                 "totalTargets": summary["totalTargets"],
@@ -59,8 +53,6 @@ for player_id in os.listdir(RAW_DATA_DIR):
                 "targetTimeouts":corrected_timeouts,
                 "maxHitStreak": summary["maxHitStreak"],
                 "maxMissStreak": summary["maxMissStreak"],
-             
-                # Aggregated stats
                 "avgShotsPerTarget": agg.get("avgShotsPerTarget"),
                 "maxShotsPerTarget": agg.get("maxShotsPerTarget"),
                 "stdShotsPerTarget": agg.get("stdShotsPerTarget"),
@@ -70,19 +62,16 @@ for player_id in os.listdir(RAW_DATA_DIR):
             }
             rows.append(row)
 
-# --- Create DataFrame ---
 df = pd.DataFrame(rows)
 
-# --- Save ---
 os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 df.to_csv(OUTPUT_PATH, index=False)
 
-# --- Report sanity issues ---
 print(f"Saved {len(df)} rows to {OUTPUT_PATH}")
 
 if sanity_violations:
-    print("\n⚠️ Sanity check violations (targets != hits + timeouts):")
+    print("targets != hits + timeouts")
     for v in sanity_violations:
         print(v)
 else:
-    print("\n✅ No sanity violations found.")
+    print("No violations found.")
